@@ -47,10 +47,11 @@ using (var scope = app.Services.CreateScope())
     var users = sp.GetRequiredService<UserManager<Member>>();
     if (demo)
         await DemoAccount.CreateAsync(users, sp.GetRequiredService<Db>(), storage, b.Environment.ContentRootPath);
-    if (b.Configuration["AdminPassword"] is string pass && await users.FindByNameAsync("admin") == null)
+    var adminPassword = b.Configuration["AdminPassword"] ?? (demo ? "Admin123!" : null);
+    if (adminPassword != null && await users.FindByNameAsync("admin") == null)
     {
         var admin = new Member { UserName = "admin" };
-        if (!(await users.CreateAsync(admin, pass)).Succeeded || !(await users.AddToRoleAsync(admin, "Admin")).Succeeded)
+        if (!(await users.CreateAsync(admin, adminPassword)).Succeeded || !(await users.AddToRoleAsync(admin, "Admin")).Succeeded)
             throw new Exception("Invalid AdminPassword");
     }
 }
