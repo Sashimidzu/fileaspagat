@@ -1,0 +1,89 @@
+body.monitor{width:min(94%,1200px);font-size:14px;font-variant-numeric:tabular-nums;--line:#ffffff18;--sub:#aaaab8;--green:#58ddb0;--red:#ff516b;--gold:#ffbf70;--blue:#8eacff}
+.monitor header{padding:14px 0}
+.monitor main{margin:26px 0 48px}
+.monitor h1{font-size:32px;margin:0}
+.monitor h2{font-size:16px;margin:0;letter-spacing:-.3px}
+.monitor button,.monitor select,.monitor input{font-size:14px;background:#1b1b22;border:1px solid #ffffff24;padding:8px 13px;border-radius:9px}
+.monitor button:hover{background:#303039}
+.monitor button:focus-visible{outline:2px solid var(--red)}
+.monitor svg{margin:0;display:block;width:19px;height:19px}
+.monitor span,.monitor time{color:var(--sub)}
+.monitor .line,.monitor .tools,.monitor .between{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.monitor .between{justify-content:space-between}
+.monitor .pill{font-size:12px;display:inline-flex;align-items:center;gap:7px;padding:5px 10px;border-radius:20px;color:var(--green);background:#36c99514;white-space:nowrap}
+.monitor .pill:before{content:'';width:7px;height:7px;border-radius:50%;background:currentColor}
+.monitor .bad{background:#f440561a;color:#ff8092}
+.monitor .pending{background:#fdb85519;color:var(--gold)}
+.monitor .tabs{display:flex;gap:22px;margin:16px 0;border-bottom:1px solid var(--line)}
+.monitor .tabs button{background:none;position:relative;color:#c4bdc5;border:0;border-radius:0;padding:9px 0 12px}
+.monitor .tabs button[aria-pressed=true]{color:#fff}
+.monitor .tabs button[aria-pressed=true]:after{content:'';position:absolute;bottom:-1px;left:0;right:0;height:3px;background:var(--red);border-radius:4px}
+.monitor .box{background:linear-gradient(125deg,#ffffff03,transparent 70%),#15151bf7;border:1px solid var(--line);border-radius:15px;padding:18px 20px;min-width:0}
+.monitor .grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+.monitor .kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.monitor .kpis .box{position:relative}
+.monitor .kpis .symbol{padding:9px;position:absolute;top:17px;right:17px;background:#ff476317;color:#ff637d;border-radius:11px}
+.monitor .kpis strong{font-size:32px;display:block;letter-spacing:-1px;margin:4px 0}
+.monitor .kpis span{font-size:13px}
+.monitor .kpis h2{font-weight:500;font-size:14px;color:#dfdae2}
+.monitor .interval{margin:19px 0 12px}
+.monitor .interval h2{font-size:19px}
+.monitor .ranges{background:#111115;padding:3px;border-radius:10px;border:1px solid var(--line)}
+.monitor .ranges button{border:0;color:var(--sub);background:none;font-size:13px;padding:5px 12px}
+.monitor .ranges button[aria-pressed=true]{background:#ffffff18;color:white;border-radius:7px}
+.monitor .charts{margin-bottom:14px}
+.monitor .chart strong{font-size:23px;letter-spacing:-.6px}
+.monitor .chart .line svg{color:var(--plot)}
+.monitor .chart .plot{display:block;width:100%;height:130px;overflow:visible}
+.monitor .chart .frame{position:relative;margin:16px 7px 4px 53px;cursor:crosshair}
+.monitor .axis{position:absolute;left:-55px;width:46px;text-align:right;transform:translateY(-50%);font-size:11px}
+.monitor .times{display:flex;justify-content:space-between;margin:9px 0 0 46px;font-size:11px}
+.monitor .tip{position:absolute;top:0;height:100%;width:1px;pointer-events:none;background:#ffffff88}
+.monitor .tip span{position:absolute;background:#070709;color:white;padding:6px 9px;border-radius:6px;white-space:nowrap;font-size:12px;left:5px}
+.monitor .tip.flip span{right:5px;left:auto}
+.monitor .empty{padding:32px 0;text-align:center;color:var(--sub)}
+.monitor .facts{margin:0;display:grid;grid-template-columns:1fr auto;gap:12px;align-items:center}
+.monitor dd{margin:0;text-align:right}
+.monitor dt{color:#bbbcc7}
+.monitor .lower{grid-template-columns:1.1fr 1fr 1fr}
+.monitor .lower h2{margin-bottom:16px}
+.monitor .bar{height:8px;background:#303039;border-radius:5px;overflow:hidden;display:flex;margin:14px 0}
+.monitor .bar i{background:var(--red);border-radius:5px}
+.monitor .volume{font-size:24px;letter-spacing:-.6px}
+.monitor .issues{margin-bottom:14px;background:#301b20;border-color:#ff7e8933;color:#ffc6cd}
+.monitor .issues p{margin:4px 0;color:#ffd7d7}
+.monitor #failure:not(:empty){background:#641227;padding:13px;margin-bottom:14px;border-radius:10px}
+.monitor .tablewrap{overflow-x:auto}
+.monitor table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}
+.monitor th,.monitor td{padding:13px 15px 13px 0;border-bottom:1px solid var(--line)}
+.monitor th{font-weight:500;color:var(--sub);font-size:13px}
+.monitor td:last-child{padding-right:0}
+.monitor td .name{max-width:260px;display:block;text-overflow:ellipsis;overflow:hidden;color:white}
+.monitor tr:last-child td{border:none}
+.monitor .tabletop{margin-bottom:14px}
+.monitor .tools label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.monitor input[type=checkbox]{accent-color:#ec2446;width:16px;height:16px}
+.monitor #stamp{font-size:13px;color:#d4cbd2}
+.monitor #msg{z-index:1}
+@media(max-width:940px){
+ .monitor .kpis,.monitor .lower{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .monitor .lower .box:last-child{grid-column:1/-1}
+ .monitor .kpis .symbol{padding:6px}
+}
+@media(max-width:730px){
+ .monitor .grid{grid-template-columns:1fr;gap:10px}
+ .monitor .kpis{grid-template-columns:1fr 1fr}
+ .monitor .box{padding:14px}
+ .monitor .kpis .symbol{display:none}
+ .monitor .kpis strong{font-size:26px}
+ .monitor .tabs{gap:16px}
+ .monitor .tabs button{font-size:13px}
+ .monitor .tools{font-size:12px;gap:7px}
+ .monitor h1{font-size:25px}
+ .monitor header nav{gap:10px;font-size:12px}
+ .monitor .tools button{padding:6px}
+ .monitor .tools #stamp{font-size:12px}
+ .monitor .interval h2{font-size:16px}
+ .monitor .ranges button{padding:5px 8px}
+ .monitor .tabletop input{width:100%}
+}

@@ -15,6 +15,8 @@ Directory.CreateDirectory(storage.Folder);
 long limit = b.Configuration.GetValue<int>("MaxMB") * 1048576L;
 b.WebHost.ConfigureKestrel(k => k.Limits.MaxRequestBodySize = limit + 1048576);
 b.Services.AddSingleton(storage);
+b.Services.AddSingleton<Monitoring>();
+b.Services.AddHostedService(sp => sp.GetRequiredService<Monitoring>());
 b.Services.AddHostedService<Cleanup>();
 b.Services.AddDbContext<Db>(o => o.UseSqlite($"Data Source={root}/share.db"));
 b.Services.AddIdentity<Member, IdentityRole>(o => o.Password.RequiredLength = 8)
@@ -64,6 +66,32 @@ app.UseStaticFiles();
 app.UseSwagger();
 app.UseSwaggerUI();
 app.UseRouting();
+var monitor = app.Services.GetRequiredService<Monitoring>();
+app.Use(async (context, next) =>
+{
+    var path = context.Request.Path;
+    if (!path.StartsWithSegments("/api") || path.StartsWithSegments("/api/admin/monitor"))
+    {
+        await next();
+        return;
+    }
+    var start = System.Diagnostics.Stopwatch.GetTimestamp();
+    var status = 500;
+    try
+    {
+        await next();
+        status = context.Response.StatusCode;
+    }
+    catch (OperationCanceledException) when (context.RequestAborted.IsCancellationRequested)
+    {
+        status = 499;
+        throw;
+    }
+    finally
+    {
+        monitor.Record(status, System.Diagnostics.Stopwatch.GetElapsedTime(start).TotalMilliseconds);
+    }
+});
 app.UseRateLimiter();
 app.UseAuthentication();
 app.Use(async (c, next) =>
@@ -178,9 +206,20 @@ api.MapGet("/share/{token}", (string token, HttpContext c, Db db) =>
     return Download(f, db, c);
 });
 var adminApi = api.MapGroup("/admin").RequireAuthorization(policy => policy.RequireRole("Admin"));
-adminApi.MapGet("/users", (Db db) => db.Users.Select(u => new { u.Id, u.UserName, u.Blocked }).ToList());
+adminApi.MapGet("/monitor", (Db db) => monitor.Snapshot(db));
+adminApi.MapGet("/users", (Db db) => db.Users.OrderBy(u => u.UserName).Select(u => new
+{
+    u.Id, u.UserName, u.Blocked,
+    admin = db.UserRoles.Any(r => r.UserId == u.Id && db.Roles.Any(role => role.Id == r.RoleId && role.Name == "Admin")),
+    files = db.Items.Count(f => f.OwnerId == u.Id),
+    bytes = db.Items.Where(f => f.OwnerId == u.Id).Sum(f => f.Size)
+}).ToList());
 adminApi.MapGet("/stats", (Db db) => new { users = db.Users.Count(), files = db.Items.Count(), bytes = db.Items.Sum(f => f.Size), downloads = db.Journal.Count(x => x.Action == "download") });
-adminApi.MapGet("/journal", (Db db) => db.Journal.OrderByDescending(x => x.Id).Take(100).ToList());
+adminApi.MapGet("/journal", (Db db) => db.Journal.OrderByDescending(x => x.Id).Take(100).Select(x => new
+{
+    x.Id, x.FileId, x.Actor, x.Ip, x.Action, x.At,
+    fileName = db.Items.Where(f => f.Id == x.FileId).Select(f => f.Name).FirstOrDefault()
+}).ToList());
 adminApi.MapPatch("/users/{id}", (string id, Block a, Db db, ClaimsPrincipal p) =>
 {
     if (id == p.FindFirstValue(ClaimTypes.NameIdentifier)) return Results.BadRequest();

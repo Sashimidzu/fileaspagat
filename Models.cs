@@ -50,7 +50,7 @@ class Storage(string root)
         && file.Length >= hex.Length / 2 && header.AsSpan().StartsWith(Convert.FromHexString(hex));
     }
 }
-class Cleanup(IServiceScopeFactory scopes, Storage storage, ILogger<Cleanup> log) : BackgroundService
+class Cleanup(IServiceScopeFactory scopes, Storage storage, Monitoring monitor, ILogger<Cleanup> log) : BackgroundService
 {
     protected override async Task ExecuteAsync(CancellationToken ct)
     {
@@ -76,9 +76,14 @@ class Cleanup(IServiceScopeFactory scopes, Storage storage, ILogger<Cleanup> log
                 foreach (var path in Directory.EnumerateFiles(storage.Folder, "*", SearchOption.AllDirectories))
                     if (!keep.Contains(path) && File.GetLastWriteTimeUtc(path) < DateTime.UtcNow.AddHours(-1)
                     && Guid.TryParse(Path.GetFileNameWithoutExtension(path), out _) && Path.GetExtension(path) is "" or ".tmp") File.Delete(path);
+                monitor.CleanupFinished(true);
                 log.LogInformation("Cleanup completed. Active files: {Count}", keep.Count);
             }
-            catch (Exception e) when (!ct.IsCancellationRequested) { log.LogError(e, "Cleanup failed"); }
+            catch (Exception e) when (!ct.IsCancellationRequested)
+            {
+                monitor.CleanupFinished(false);
+                log.LogError(e, "Cleanup failed");
+            }
             await Task.Delay(TimeSpan.FromHours(1), ct);
         }
     }

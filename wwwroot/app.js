@@ -5,6 +5,10 @@ function warn(message){$('msg').textContent=message;setTimeout(()=>$('msg').text
 window.onunhandledrejection=e=>warn(e.reason.message)
 async function api(url,method='GET',data){
  const r=await fetch('/api/'+url,{method,headers:{'Content-Type':'application/json'},body:JSON.stringify(data)})
+ if(url.startsWith('admin/') && (r.status===401||r.status===403)){
+  location.replace(r.status===401?'/login':'/files')
+  throw Error('Доступ к панели закрыт')
+ }
  if(!r.ok)throw Error(({401:'Проверьте логин и пароль',403:'Нет доступа',404:'Файл не найден',429:'Слишком много запросов'})[r.status]||await r.json().catch(()=>null)||'Ошибка запроса')
  return r.json().catch(()=>null)
 }
@@ -87,10 +91,8 @@ async function detail(url){
  }
 }
 async function admin(me){
- const [s,users,j]=await Promise.all(['stats','users','journal'].map(x=>api('admin/'+x)))
- panel(`<h1>Управление</h1><p>Пользователей — ${s.users} · Файлов — ${s.files} · Занято — ${size(s.bytes)} · Скачиваний — ${s.downloads}</p>`+
- users.map((u,i)=>`<div class="row"><strong class="grow">${esc(u.userName)}</strong>${u.userName===me.name?'Вы':`<button data-i="${i}">${u.blocked?'Разблокировать':'Заблокировать'}</button>`}</div>`).join('')+
- '<h2>Журнал</h2>'+j.map(x=>`<p>${new Date(x.at).toLocaleString('ru')} · ${esc(x.actor)} · ${x.ip} · ${x.action} · ${x.fileId}</p>`).join(''))
- v.querySelectorAll('button').forEach(btn=>btn.onclick=async()=>{const u=users[btn.dataset.i];await api('admin/users/'+u.id,'PATCH',{blocked:!u.blocked});admin(me)})
+ if(!me.admin){panel('<h1>Нет доступа</h1><a href="/files">К моим файлам</a>');return}
+ const {dashboard}=await import('/admin.js')
+ dashboard(me,{api,esc,warn})
 }
 start()
