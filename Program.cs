@@ -6,7 +6,10 @@ using System.Security.Cryptography;
 using System.Security.Claims;
 
 var b = WebApplication.CreateBuilder(args);
-var root = Path.GetFullPath(b.Configuration["Storage"]!);
+var demo = b.Environment.IsDevelopment() && b.Configuration.GetValue<bool>("DemoMode");
+var root = demo
+    ? Path.Combine(b.Environment.ContentRootPath, "demo-data")
+    : Path.GetFullPath(b.Configuration["Storage"]!);
 var storage = new Storage(root);
 Directory.CreateDirectory(storage.Folder);
 long limit = b.Configuration.GetValue<int>("MaxMB") * 1048576L;
@@ -42,6 +45,8 @@ using (var scope = app.Services.CreateScope())
     foreach (var role in new[] { "Admin", "User" })
         if (!await roles.RoleExistsAsync(role)) await roles.CreateAsync(new(role));
     var users = sp.GetRequiredService<UserManager<Member>>();
+    if (demo)
+        await DemoAccount.CreateAsync(users, sp.GetRequiredService<Db>(), storage, b.Environment.ContentRootPath);
     if (b.Configuration["AdminPassword"] is string pass && await users.FindByNameAsync("admin") == null)
     {
         var admin = new Member { UserName = "admin" };

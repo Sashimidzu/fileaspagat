@@ -1,4 +1,5 @@
 bin/
 obj/
 data/
+demo-data/
 .DS_Store
